@@ -1,17 +1,21 @@
-import Image from "next/image"
+import { EinsatzListManager } from "@/components/einsatz/einsatz-list-manager";
+import { getEinsatzList } from "@/lib/dashboard-data";
 
-export default function StatistikPage() {
+export const dynamic = "force-dynamic";
+
+export default async function EinsatzPage() {
+  const einsaetze = await getEinsatzList();
+
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4">
-      <h1 className="text-2xl font-semibold">Nothing here yet</h1>
-      <div className="relative h-32 w-32">
-        <Image
-          src="/logo.png" // Path to your logo in public folder
-          alt="Logo"
-          fill
-          className="object-contain"
-        />
+    <div className="w-full max-w-6xl px-6 pb-8">
+      <div className="mb-6">
+        <h1 className="text-3xl font-semibold">Alle Einsätze</h1>
+        <p className="text-muted-foreground mt-2">
+          {einsaetze.length} gespeicherte Einträge in der lokalen Datenbank.
+        </p>
       </div>
+
+      <EinsatzListManager initialEinsaetze={einsaetze} />
     </div>
-  )
+  );
 }

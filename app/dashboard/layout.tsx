@@ -7,41 +7,43 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { ThemeProvider } from "@/components/theme/theme-provider"
 import { ModeToggle } from "@/components/theme/modetoggle";
+import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Feuerwehr Dornach - Social Media Tool",
   description: "Created by Yves Steinbach",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await requireUser();
+
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <SidebarProvider>
-            <AppSidebar />
-            <SidebarInset>
-              <header className="flex h-16 shrink-0 items-center">
-              <div className="w-full flex flex-row items-center justify-between gap-2 px-4">
-                <SidebarTrigger className="-ml-1" />
-                  <div className="px-4">
-                    <ModeToggle />
-                  </div>
-                </div>
-              </header>
-              <div className="flex align-center justify-center">
-                {children}
-              </div>
-            </SidebarInset>
-          </SidebarProvider>
-        </ThemeProvider>
-      </body>
-    </html>
+    <SidebarProvider>
+      <AppSidebar
+        user={{
+          name: user.username,
+          email: user.role === "ADMIN" ? "Administrator" : "Benutzer",
+          role: user.role,
+        }}
+      />
+      <SidebarInset>
+        <header className="flex h-16 shrink-0 items-center">
+          <div className="w-full flex flex-row items-center justify-between gap-2 px-4">
+            <SidebarTrigger className="-ml-1" />
+            <div className="px-4">
+              <ModeToggle />
+            </div>
+          </div>
+        </header>
+        <div className="flex align-center justify-center">
+          {children}
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

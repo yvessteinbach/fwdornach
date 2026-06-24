@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+model Einsatz {
+  id            Int      @id @default(autoincrement())
+  einsatznummer String
+  einsatzart    String
+  einsatzort    String
+  datum         String
+  uhrzeit       String
+  einsatztrupp  String
+  imageUrl      String
+  createdAt     DateTime @default(now())
+}
+
+model Uebung {
+  id               Int      @id @default(autoincrement())
+  impressionenText String
+  datum            String
+  imageUrl         String
+  createdAt        DateTime @default(now())
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String
+  role         UserRole  @default(USER)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}

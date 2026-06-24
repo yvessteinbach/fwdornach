@@ -1,16 +1,16 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import Link from "next/link"
 import {
-  Siren,
+  BadgePlus,
+  ChartColumn,
   FireExtinguisher,
-  LifeBuoy,
-  Send,
+  Siren,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
-import { NavSecondary } from "@/components/nav-secondary"
 import { NavUser } from "@/components/nav-user"
 import {
   Sidebar,
@@ -21,70 +21,72 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import Image from "next/image"
 
-const data = {
+export function AppSidebar({
+  user,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & {
   user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
+    name: string
+    email: string
+    role: "ADMIN" | "USER"
+  }
+}) {
+  const navMain = [
     {
-      title: "Einsatz",
-      url: "",
+      title: "Dashboard",
+      url: "/dashboard",
+      icon: ChartColumn,
+    },
+    {
+      title: "Eins\u00e4tze",
+      url: "/dashboard/einsatz",
       icon: Siren,
-      isActive: true,
+      groupTitle: true,
       items: [
         {
-          title: "Alle Einsätze",
+          title: "Alle Eins\u00e4tze",
           url: "/dashboard/einsatz",
         },
         {
           title: "Einsatz erstellen",
           url: "/dashboard/einsatz/erstellen",
         },
-        {
-          title: "Statistiken",
-          url: "/dashboard/einsatz/statistik",
-        },
       ],
     },
     {
-      title: "Übungen",
-      url: "#",
+      title: "\u00dcbungen",
+      url: "/dashboard/uebung",
       icon: FireExtinguisher,
+      groupTitle: true,
       items: [
         {
-          title: "Alle Übungen",
+          title: "Alle \u00dcbungen",
           url: "/dashboard/uebung",
         },
         {
-          title: "Übung erstellen",
+          title: "\u00dcbung erstellen",
           url: "/dashboard/uebung/erstellen",
-        },
-        {
-          title: "Statistiken",
-          url: "/dashboard/uebung/statistik",
         },
       ],
     },
-  ],
-  navSecondary: [
-    {
-      title: "Support",
-      url: "#",
-      icon: LifeBuoy,
-    },
-    {
-      title: "Feedback",
-      url: "#",
-      icon: Send,
-    },
-  ],
-}
+    ...(user.role === "ADMIN"
+      ? [
+          {
+            title: "Admin",
+            url: "/dashboard/admin",
+            icon: BadgePlus,
+            items: [
+              {
+                title: "Benutzerkonten",
+                url: "/dashboard/admin",
+              },
+            ],
+          },
+        ]
+      : []),
+  ]
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>
@@ -93,12 +95,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuButton size="lg" asChild>
               <Link href="/dashboard">
                 <div className="items-center justify-center rounded-lg">
-                  <Image
-                    src="/Logo.png"
-                    alt="Logo"
-                    width={26}
-                    height={32}
-                  />                
+                  <Image src="/Logo.png" alt="Logo" width={26} height={32} />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">Social Media Tool</span>
@@ -110,11 +107,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavMain items={navMain} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>
   )

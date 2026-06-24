@@ -126,4 +126,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  :where(button, [role="button"], [data-slot="button"]):not(:disabled):not(
+      [aria-disabled="true"]
+    ):hover {
+    cursor: pointer;
+  }
 }

@@ -1,30 +1,57 @@
 'use client';
 
 import React, {
-  useState,
-  useRef,
-  useEffect,
-  useCallback,
   RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
 } from "react";
-import { useRouter } from 'next/navigation';
-import { collection, addDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase'; // Import the database instance
+import { useRouter } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue as RadixSelectValue, // Alias the Radix SelectValue
+  SelectValue as RadixSelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+const EINSATZARTEN = [
+  "Gebäudebrand",
+  "Fahrzeugbrand",
+  "Wald- und Flurbrand",
+  "Personenrettung",
+  "Notfall- rettungsdienst",
+  "Elementarereignis",
+  "C-Ereignis",
+  "BC-Ereignis",
+  "A-Ereignis",
+  "Ölspur",
+  "Pioniereinsatz",
+  "Technische Hilfeleistung",
+  "Hilfeleistung Sanität",
+  "Bienen/Wespen",
+  "Brandmeldeanlage",
+  "Falschalarm",
+  "Diverse Einsätze",
+  "Verkehrsregelung",
+  "Saalwache",
+] as const;
 
-const einsaetzeCollection = collection(db, 'einsaetze'); // Get the collection here
+const EINSATZORTE = ["Dornach", "Hochwald", "Seewen", "Gempen"] as const;
 
-// Custom SelectValue component to handle text wrapping (attempt 3)
+const HINTERGRUENDE = [
+  { label: "KOWA", value: "/kowa.png" },
+  { label: "ADL", value: "/adl.png" },
+  { label: "TLF", value: "/tlf.png" },
+  { label: "RFZ", value: "/rfz.png" },
+  { label: "VRF", value: "/vrf.png" },
+  { label: "MTF", value: "/mtf.png" },
+] as const;
+
 const CustomSelectValue = React.forwardRef<
   React.ElementRef<typeof RadixSelectValue>,
   React.ComponentPropsWithoutRef<typeof RadixSelectValue>
@@ -33,27 +60,31 @@ const CustomSelectValue = React.forwardRef<
     ref={forwardedRef}
     {...props}
     className="whitespace-normal overflow-wrap-break break-words"
-    style={{ whiteSpace: 'normal' }}
+    style={{ whiteSpace: "normal" }}
   >
     {children}
   </RadixSelectValue>
 ));
-CustomSelectValue.displayName = 'CustomSelectValue';
+CustomSelectValue.displayName = "CustomSelectValue";
 
 export default function EinsatzCreator() {
   const router = useRouter();
-  const canvasRef: RefObject<HTMLCanvasElement | null> = useRef<HTMLCanvasElement | null>(null);
-  const [einsatznummer, setEinsatznummer] = useState<string>("");
-  const [einsatzart, setEinsatzart] = useState<string>("");
-  const [einsatzort, setEinsatzort] = useState<string>("");
-  const [datum, setDatum] = useState<string>("");
-  const [uhrzeit, setUhrzeit] = useState<string>("");
-  const [einsatztrupp, setEinsatztrupp] = useState<string>("");
+  const canvasRef: RefObject<HTMLCanvasElement | null> =
+    useRef<HTMLCanvasElement | null>(null);
+  const [einsatznummer, setEinsatznummer] = useState("");
+  const [einsatzart, setEinsatzart] = useState("");
+  const [einsatzort, setEinsatzort] = useState("");
+  const [datum, setDatum] = useState("");
+  const [uhrzeit, setUhrzeit] = useState("");
+  const [einsatztrupp, setEinsatztrupp] = useState("");
   const [refreshCanvas, setRefreshCanvas] = useState(false);
   const [background, setSelectedBg] = useState("/kowa.png");
-  const [backgroundImage, setBackgroundImage] = useState<HTMLImageElement | null>(null);
+  const [backgroundImage, setBackgroundImage] = useState<HTMLImageElement | null>(
+    null
+  );
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
-  const [einsatznummerBgImage, setEinsatznummerBgImage] = useState<HTMLImageElement | null>(null);
+  const [einsatznummerBgImage, setEinsatznummerBgImage] =
+    useState<HTMLImageElement | null>(null);
 
   const drawMultilineText = useCallback(
     (
@@ -63,9 +94,8 @@ export default function EinsatzCreator() {
       y: number,
       lineHeight: number
     ) => {
-      const lines = text.split("\n");
-      lines.forEach((line, i) => {
-        ctx.fillText(line, x, y + i * lineHeight);
+      text.split("\n").forEach((line, index) => {
+        ctx.fillText(line, x, y + index * lineHeight);
       });
     },
     []
@@ -75,45 +105,62 @@ export default function EinsatzCreator() {
     const logo = new Image();
     logo.src = "/Logo.png";
     logo.onload = () => setLogoImage(logo);
-    logo.onerror = (e) => console.error("Error loading logo image:", e);
+    logo.onerror = (event) => console.error("Error loading logo image:", event);
 
     const einsatznummerBg = new Image();
     einsatznummerBg.src = "/Einsatznummer_bg.png";
     einsatznummerBg.onload = () => setEinsatznummerBgImage(einsatznummerBg);
-    einsatznummerBg.onerror = (e) => console.error("Error loading einsatznummer background image:", e);
+    einsatznummerBg.onerror = (event) =>
+      console.error("Error loading einsatznummer background image:", event);
 
     let isCancelled = false;
-    if (!background) return;
     const bg = new Image();
     bg.src = background;
-    bg.onload = () => { if (!isCancelled) setBackgroundImage(bg); };
-    bg.onerror = (e) => console.error("Error loading background image:", e);
-    return () => { isCancelled = true; };
-  }, [background, setBackgroundImage, setLogoImage, setEinsatznummerBgImage]);
+    bg.onload = () => {
+      if (!isCancelled) {
+        setBackgroundImage(bg);
+      }
+    };
+    bg.onerror = (event) =>
+      console.error("Error loading background image:", event);
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [background]);
 
   const getFormattedDate = useCallback((rawDate: string): string => {
     if (!rawDate) return "";
-    const parsed = new Date(rawDate);
-    if (isNaN(parsed.getTime())) return "";
-    return new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).format(parsed);
+
+    const [year, month, day] = rawDate.split("-").map(Number);
+    if (!year || !month || !day) return "";
+
+    const parsed = new Date(year, month - 1, day);
+    if (Number.isNaN(parsed.getTime())) return "";
+
+    return new Intl.DateTimeFormat("de-DE", {
+      weekday: "long",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(parsed);
   }, []);
 
-  const fillTextNoLigatures = useCallback((
-    ctx: CanvasRenderingContext2D,
-    text: string,
-    x: number,
-    y: number
-  ): void => {
-    let currentX = x;
-    for (const char of text) {
-      ctx.fillText(char, currentX, y);
-      currentX += ctx.measureText(char).width;
-    }
-  }, []);
+  const fillTextNoLigatures = useCallback(
+    (ctx: CanvasRenderingContext2D, text: string, x: number, y: number) => {
+      let currentX = x;
+      for (const char of text) {
+        ctx.fillText(char, currentX, y);
+        currentX += ctx.measureText(char).width;
+      }
+    },
+    []
+  );
 
   const drawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -133,57 +180,65 @@ export default function EinsatzCreator() {
       ctx.drawImage(einsatznummerBgImage, 850, 80, 180, 180);
     }
 
-    ctx.font = "32px Stretchpro";
+    ctx.font = "32px StretchPro";
     ctx.fillStyle = "#FFF";
-    const textWithBreak = `Nr. \n${einsatznummer}`;
-    const lines = textWithBreak.split('\n');
-    lines.forEach((line, i) => {
-      ctx.fillText(line, 910, 170 + i * 50);
+    ctx.textAlign = "center";
+    `Nr.\n${einsatznummer}`.split("\n").forEach((line, index) => {
+      ctx.fillText(line, 940, 178 + index * 40);
     });
+    ctx.textAlign = "left";
 
-    ctx.font = "72px Stretchpro";
+    ctx.font = "72px StretchPro";
     ctx.fillStyle = "#FFF";
     ctx.fontKerning = "none";
 
     const einsatzartMaxWidth = canvas.width - 100;
-    const einsatzartWords = einsatzart.split(' ');
-    let einsatzartCurrentLine = '';
-    const einsatzartYPositionSingleLine = 915;
-    const einsatzartYPositionMultiLineStart = 880;
+    const einsatzartWords = einsatzart.split(" ");
+    const einsatzartLines: string[] = [];
+    let einsatzartCurrentLine = "";
     const einsatzartLineHeight = 70;
-    let einsatzartYPosition = einsatzartYPositionSingleLine;
-    let einsatzartLineCount = 1;
+    const einsatzartBottomY = 900;
 
-    einsatzartWords.forEach((word, index) => {
-      const testLine = einsatzartCurrentLine ? `${einsatzartCurrentLine} ${word}` : word;
-      const metrics = ctx.measureText(testLine);
+    for (const word of einsatzartWords) {
+      const testLine = einsatzartCurrentLine
+        ? `${einsatzartCurrentLine} ${word}`
+        : word;
 
-      if (metrics.width > einsatzartMaxWidth && einsatzartCurrentLine) {
-        if (einsatzartLineCount === 1) {
-          einsatzartYPosition = einsatzartYPositionMultiLineStart;
-        }
-        fillTextNoLigatures(ctx, einsatzartCurrentLine, 50, einsatzartYPosition);
+      if (
+        ctx.measureText(testLine).width > einsatzartMaxWidth &&
+        einsatzartCurrentLine
+      ) {
+        einsatzartLines.push(einsatzartCurrentLine);
         einsatzartCurrentLine = word;
-        einsatzartYPosition += einsatzartLineHeight;
-        einsatzartLineCount++;
       } else {
         einsatzartCurrentLine = testLine;
       }
+    }
 
-      if (index === einsatzartWords.length - 1 && einsatzartCurrentLine) {
-        fillTextNoLigatures(ctx, einsatzartCurrentLine, 50, einsatzartYPosition);
-      }
+    if (einsatzartCurrentLine) {
+      einsatzartLines.push(einsatzartCurrentLine);
+    }
+
+    const einsatzartStartY =
+      einsatzartBottomY - (einsatzartLines.length - 1) * einsatzartLineHeight;
+
+    einsatzartLines.forEach((line, index) => {
+      fillTextNoLigatures(
+        ctx,
+        line,
+        50,
+        einsatzartStartY + index * einsatzartLineHeight
+      );
     });
 
     ctx.font = "bold 42px sans-serif";
     ctx.fillStyle = "#FFF";
     const formattedDate = getFormattedDate(datum);
 
-    const fixedLocationYPosition = 980;
-    ctx.fillText(`🌎 ${einsatzort}`, 50, fixedLocationYPosition);
-    ctx.fillText(`📅 ${formattedDate}`, 50, 1060);
-    ctx.fillText(`🕑 ${uhrzeit}`, 50, 1140);
-    ctx.fillText(`👨‍🚒 ${einsatztrupp}`, 50, 1220);
+    ctx.fillText(`\u{1F30D} ${einsatzort}`, 50, 980);
+    ctx.fillText(`\u{1F4C5} ${formattedDate}`, 50, 1060);
+    ctx.fillText(`\u{1F551} ${uhrzeit}`, 50, 1140);
+    ctx.fillText(`\u{1F468}\u200D\u{1F692} ${einsatztrupp}`, 50, 1220);
 
     if (logoImage) {
       const logoWidth = 160;
@@ -192,51 +247,82 @@ export default function EinsatzCreator() {
       const y = canvas.height - logoHeight - 50;
       ctx.drawImage(logoImage, x, y, logoWidth, logoHeight);
     }
-  }, [canvasRef, backgroundImage, einsatznummerBgImage, logoImage, einsatznummer, einsatzart, einsatzort, datum, uhrzeit, einsatztrupp, drawMultilineText, getFormattedDate, fillTextNoLigatures]);
+  }, [
+    backgroundImage,
+    datum,
+    drawMultilineText,
+    einsatzart,
+    einsatznummer,
+    einsatznummerBgImage,
+    einsatzort,
+    einsatztrupp,
+    fillTextNoLigatures,
+    getFormattedDate,
+    logoImage,
+    uhrzeit,
+  ]);
 
   useEffect(() => {
     drawCanvas();
-  }, [einsatznummer, einsatzart, einsatzort, datum, uhrzeit, einsatztrupp, refreshCanvas, backgroundImage, einsatznummerBgImage, logoImage, drawCanvas]);
+  }, [
+    backgroundImage,
+    datum,
+    drawCanvas,
+    einsatzart,
+    einsatznummer,
+    einsatznummerBgImage,
+    einsatzort,
+    einsatztrupp,
+    logoImage,
+    refreshCanvas,
+    uhrzeit,
+  ]);
 
   const handleDownloadAndSave = async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const dataURL = canvas.toDataURL("image/png");
-    const filename = "einsatz_bericht.png";
 
     try {
-      await addDoc(einsaetzeCollection, {
-        einsatznummer: einsatznummer,
-        einsatzart: einsatzart,
-        einsatzort: einsatzort,
-        datum: datum,
-        uhrzeit: uhrzeit,
-        einsatztrupp: einsatztrupp,
-        imageUrl: dataURL,
-        createdAt: new Date(),
+      const response = await fetch("/api/einsaetze", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          einsatznummer,
+          einsatzart,
+          einsatzort,
+          datum,
+          uhrzeit,
+          einsatztrupp,
+          imageUrl: dataURL,
+        }),
       });
-      console.log("Einsatz data saved to Firebase!");
+
+      if (!response.ok) {
+        throw new Error("Failed to save einsatz");
+      }
+
+      console.log("Einsatz data saved locally!");
     } catch (error) {
-      console.error("Error saving einsatz data to Firebase:", error);
-      // Optionally display an error message to the user
+      console.error("Error saving einsatz data locally:", error);
+      return;
     }
 
-    // Download the image
     const link = document.createElement("a");
     link.href = dataURL;
-    link.download = filename;
-    document.body.appendChild(link); // Required for Firefox
+    link.download = "einsatz_bericht.png";
+    document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 
-    // Redirect to /dashboard/(einsatz) page
-    router.push('/dashboard/(einsatz)');
+    router.push("/dashboard/einsatz");
   };
 
   return (
     <div className="relative h-fit flex flex-col max-w-2xl mx-8">
-
       <form className="flex flex-col gap-4">
         <div className="w-full flex flex-col gap-2">
           <Label>Einsatznummer:</Label>
@@ -245,7 +331,7 @@ export default function EinsatzCreator() {
             type="text"
             placeholder="Einsatznummer"
             value={einsatznummer}
-            onChange={(e) => setEinsatznummer(e.target.value)}
+            onChange={(event) => setEinsatznummer(event.target.value)}
           />
         </div>
 
@@ -254,30 +340,16 @@ export default function EinsatzCreator() {
           <Select value={einsatzart} onValueChange={setEinsatzart}>
             <SelectTrigger
               className="w-full py-2 px-3 border rounded text-lg font-sans flex-wrap"
-              style={{ whiteSpace: 'normal' }}
+              style={{ whiteSpace: "normal" }}
             >
-              <CustomSelectValue placeholder="Einsatzart auswählen" />
+              <CustomSelectValue placeholder="Einsatzart ausw\u00e4hlen" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Gebäudebrand">Gebäudebrand</SelectItem>
-              <SelectItem value="Fahrzeugbrand">Fahrzeugbrand</SelectItem>
-              <SelectItem value="Wald- und Flurbrand">Wald- und Flurbrand</SelectItem>
-              <SelectItem value="Personenrettung">Personenrettung</SelectItem>
-              <SelectItem value="Notfallrettungs- dienst">Notfallrettungsdienst</SelectItem>
-              <SelectItem value="Elemtarereignis">Elemtarereignis</SelectItem>
-              <SelectItem value="C-Ereignis">C-Ereignis</SelectItem>
-              <SelectItem value="BC-Ereignis">BC-Ereignis</SelectItem>
-              <SelectItem value="A-Ereignis">A-Ereignis</SelectItem>
-              <SelectItem value="Ölspur">Ölspur</SelectItem>
-              <SelectItem value="Pioniereinsatz">Pioniereinsatz</SelectItem>
-              <SelectItem value="Technische Hilfeleistung">Technische Hilfeleistung</SelectItem>
-              <SelectItem value="Hilfeleistung Sanität">Hilfeleistung Sanität</SelectItem>
-              <SelectItem value="Bienen/Wespen">Bienen/Wespen</SelectItem>
-              <SelectItem value="Brandmeldeanlage">Brandmeldeanlage</SelectItem>
-              <SelectItem value="Falschalarm">Falschalarm</SelectItem>
-              <SelectItem value="Diverse Einsätze">Diverse Einsätze</SelectItem>
-              <SelectItem value="Verkehrsregelung">Verkehrsregelung</SelectItem>
-              <SelectItem value="SAALWACHE">Saalwache</SelectItem>
+              {EINSATZARTEN.map((art) => (
+                <SelectItem key={art} value={art}>
+                  {art}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -286,13 +358,14 @@ export default function EinsatzCreator() {
           <Label>Einsatzort:</Label>
           <Select value={einsatzort} onValueChange={setEinsatzort}>
             <SelectTrigger className="w-full py-2 px-3 border rounded text-lg font-sans">
-              <RadixSelectValue placeholder="Einsatzort auswählen" />
+              <RadixSelectValue placeholder="Einsatzort ausw\u00e4hlen" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Dornach">Dornach</SelectItem>
-              <SelectItem value="Hochwald">Hochwald</SelectItem>
-              <SelectItem value="Seewen">Seewen</SelectItem>
-              <SelectItem value="Gempen">Gempen</SelectItem>
+              {EINSATZORTE.map((ort) => (
+                <SelectItem key={ort} value={ort}>
+                  {ort}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -303,7 +376,7 @@ export default function EinsatzCreator() {
             className="py-2 px-3 border rounded text-lg font-sans"
             type="date"
             value={datum}
-            onChange={(e) => setDatum(e.target.value)}
+            onChange={(event) => setDatum(event.target.value)}
           />
         </div>
 
@@ -313,7 +386,7 @@ export default function EinsatzCreator() {
             className="py-2 px-3 border rounded text-lg font-sans"
             type="time"
             value={uhrzeit}
-            onChange={(e) => setUhrzeit(e.target.value)}
+            onChange={(event) => setUhrzeit(event.target.value)}
           />
         </div>
 
@@ -324,23 +397,25 @@ export default function EinsatzCreator() {
             type="text"
             placeholder="Einsatztrupp"
             value={einsatztrupp}
-            onChange={(e) => setEinsatztrupp(e.target.value)}
+            onChange={(event) => setEinsatztrupp(event.target.value)}
           />
         </div>
 
         <div className="w-full flex flex-col gap-2">
-          <Label>Hintergrund auswählen:</Label>
+          <Label>Hintergrund ausw\u00e4hlen:</Label>
           <Select value={background} onValueChange={setSelectedBg}>
             <SelectTrigger className="w-full py-2 px-3 border rounded text-lg font-sans">
-              <RadixSelectValue placeholder="Hintergrund auswählen" />
+              <RadixSelectValue placeholder="Hintergrund ausw\u00e4hlen" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="/kowa.png">KOWA</SelectItem>
-              <SelectItem value="/adl.png">ADL</SelectItem>
-              <SelectItem value="/tlf.png">TLF</SelectItem>
-              <SelectItem value="/rfz.png">RFZ</SelectItem>
-              <SelectItem value="/vrf.png">VRF</SelectItem>
-              <SelectItem value="/mtf.png">MTF</SelectItem>
+              {HINTERGRUENDE.map((hintergrund) => (
+                <SelectItem
+                  key={hintergrund.value}
+                  value={hintergrund.value}
+                >
+                  {hintergrund.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -356,11 +431,16 @@ export default function EinsatzCreator() {
       </div>
 
       <div className="w-full flex flex-col gap-4 my-4">
-        <Button className="py-6" variant="secondary" onClick={() => setRefreshCanvas(prev => !prev)}>
+        <Button
+          type="button"
+          className="py-6"
+          variant="secondary"
+          onClick={() => setRefreshCanvas((prev) => !prev)}
+        >
           Aktualisieren
         </Button>
 
-        <Button className="py-6" onClick={handleDownloadAndSave}>
+        <Button type="button" className="py-6" onClick={handleDownloadAndSave}>
           Exportieren und Speichern
         </Button>
       </div>
