@@ -12,7 +12,7 @@ import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Feuerwehr Dornach - Social Media Tool",
-  description: "Created by Yves Steinbach",
+  description: "Created by Yves Steinbach uploaded and maintained in Sovora",
 };
 
 export default async function RootLayout({
