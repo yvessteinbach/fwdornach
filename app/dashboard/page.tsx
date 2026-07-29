@@ -111,9 +111,6 @@ export default async function DashboardPage() {
                 <Activity className="h-5 w-5 text-red-600" />
                 Einsatzbereitschaft
               </CardTitle>
-              <CardDescription>
-                Schnellindikatoren aus den vorhandenen Lokal-Daten.
-              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5 py-6">
               <div>
