@@ -21,7 +21,7 @@ export default async function LoginPage() {
           </div>
           <CardTitle className="text-2xl">Anmeldung</CardTitle>
           <CardDescription>
-            Zugriff auf das Social Media Tool erfolgt ausschließlich über Benutzerkonten aus dem Admin Panel.
+            Zugriff auf das Social Media Tool erfolgt ausschliesslich über Benutzerkonten aus dem Admin Panel.
           </CardDescription>
         </CardHeader>
         <CardContent className="py-6">
