@@ -1,5 +1,3 @@
-export { formatDisplayDate, isRenderableImage } from "@/lib/dashboard-format";
-
 import { prisma } from "@/lib/prisma";
 
 export async function getEinsatzList() {
@@ -8,162 +6,91 @@ export async function getEinsatzList() {
   });
 }
 
-export async function getEinsatzStats() {
-  const einsaetze = await prisma.einsatz.findMany({
-    orderBy: [{ datum: "desc" }, { createdAt: "desc" }],
-  });
-
-  const byArt = new Map<string, number>();
-  const byOrt = new Map<string, number>();
-  const byMonth = new Map<string, number>();
-
-  for (const einsatz of einsaetze) {
-    byArt.set(einsatz.einsatzart, (byArt.get(einsatz.einsatzart) ?? 0) + 1);
-    byOrt.set(einsatz.einsatzort, (byOrt.get(einsatz.einsatzort) ?? 0) + 1);
-
-    const monthKey = einsatz.datum.slice(0, 7);
-    byMonth.set(monthKey, (byMonth.get(monthKey) ?? 0) + 1);
-  }
-
-  return {
-    total: einsaetze.length,
-    latest: einsaetze[0] ?? null,
-    byArt: [...byArt.entries()].sort((a, b) => b[1] - a[1]),
-    byOrt: [...byOrt.entries()].sort((a, b) => b[1] - a[1]),
-    byMonth: [...byMonth.entries()]
-      .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([month, count]) => ({ month, count })),
-  };
-}
-
 export async function getUebungList() {
   return prisma.uebung.findMany({
     orderBy: [{ datum: "desc" }, { createdAt: "desc" }],
   });
 }
 
-export async function getUebungStats() {
-  const uebungen = await prisma.uebung.findMany({
-    orderBy: [{ datum: "desc" }, { createdAt: "desc" }],
-  });
+/** Häufigkeit je Wert, die grössten zuerst. */
+function countBy(values: string[]) {
+  const counts = new Map<string, number>();
 
-  const byMonth = new Map<string, number>();
-
-  for (const uebung of uebungen) {
-    const monthKey = uebung.datum.slice(0, 7);
-    byMonth.set(monthKey, (byMonth.get(monthKey) ?? 0) + 1);
+  for (const value of values) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
   }
 
-  return {
-    total: uebungen.length,
-    latest: uebungen[0] ?? null,
-    byMonth: [...byMonth.entries()]
-      .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([month, count]) => ({ month, count })),
-  };
+  return [...counts.entries()]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "de"));
 }
 
-function getDaysBetween(dateA: string, dateB: string) {
-  const a = new Date(dateA);
-  const b = new Date(dateB);
+function daysSince(date: string) {
+  const parsed = new Date(date).getTime();
 
-  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) {
+  if (Number.isNaN(parsed)) {
     return null;
   }
 
-  const millisecondsPerDay = 1000 * 60 * 60 * 24;
-
-  return Math.round((a.getTime() - b.getTime()) / millisecondsPerDay);
+  return Math.max(0, Math.floor((Date.now() - parsed) / (1000 * 60 * 60 * 24)));
 }
 
 export async function getDashboardOverview() {
-  const [einsatzStats, uebungStats] = await Promise.all([
-    getEinsatzStats(),
-    getUebungStats(),
+  // Ohne imageUrl: die Bilder sind gross und werden hier nicht gebraucht.
+  const [einsaetze, uebungen] = await Promise.all([
+    prisma.einsatz.findMany({
+      select: { id: true, einsatzart: true, einsatzort: true, datum: true, uhrzeit: true },
+    }),
+    prisma.uebung.findMany({
+      select: { id: true, impressionenText: true, datum: true },
+    }),
   ]);
 
-  const totalActivities = einsatzStats.total + uebungStats.total;
-  const monthlyActivityMap = new Map<string, { einsaetze: number; uebungen: number }>();
+  const months = new Map<string, { einsaetze: number; uebungen: number }>();
 
-  for (const entry of einsatzStats.byMonth) {
-    monthlyActivityMap.set(entry.month, {
-      einsaetze: entry.count,
-      uebungen: 0,
-    });
+  function addToMonth(date: string, key: "einsaetze" | "uebungen") {
+    const month = date.slice(0, 7);
+    const entry = months.get(month) ?? { einsaetze: 0, uebungen: 0 };
+    entry[key] += 1;
+    months.set(month, entry);
   }
 
-  for (const entry of uebungStats.byMonth) {
-    const existing = monthlyActivityMap.get(entry.month);
+  einsaetze.forEach((einsatz) => addToMonth(einsatz.datum, "einsaetze"));
+  uebungen.forEach((uebung) => addToMonth(uebung.datum, "uebungen"));
 
-    monthlyActivityMap.set(entry.month, {
-      einsaetze: existing?.einsaetze ?? 0,
-      uebungen: entry.count,
-    });
-  }
-
-  const monthlyActivity = [...monthlyActivityMap.entries()]
-    .sort((a, b) => b[0].localeCompare(a[0]))
-    .slice(0, 6)
-    .reverse()
+  const monthlyActivity = [...months.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-6)
     .map(([month, value]) => ({
       month,
-      einsaetze: value.einsaetze,
-      uebungen: value.uebungen,
+      ...value,
       total: value.einsaetze + value.uebungen,
     }));
 
-  const recentTimeline = [
-    ...(einsatzStats.latest
-      ? [
-          {
-            id: `einsatz-${einsatzStats.latest.id}`,
-            type: "Einsatz",
-            title: einsatzStats.latest.einsatzart,
-            subtitle: `${einsatzStats.latest.einsatzort} · ${einsatzStats.latest.uhrzeit}`,
-            date: einsatzStats.latest.datum,
-          },
-        ]
-      : []),
-    ...(uebungStats.latest
-      ? [
-          {
-            id: `uebung-${uebungStats.latest.id}`,
-            type: "Uebung",
-            title: uebungStats.latest.impressionenText,
-            subtitle: "Trainingsmodul",
-            date: uebungStats.latest.datum,
-          },
-        ]
-      : []),
+  const timeline = [
+    ...einsaetze.map((einsatz) => ({
+      id: `einsatz-${einsatz.id}`,
+      type: "Einsatz" as const,
+      title: einsatz.einsatzart,
+      subtitle: `${einsatz.einsatzort} · ${einsatz.uhrzeit} Uhr`,
+      date: einsatz.datum,
+    })),
+    ...uebungen.map((uebung) => ({
+      id: `uebung-${uebung.id}`,
+      type: "Übung" as const,
+      title: uebung.impressionenText,
+      subtitle: "Übung",
+      date: uebung.datum,
+    })),
   ].sort((a, b) => b.date.localeCompare(a.date));
 
-  const latestDates = [
-    einsatzStats.latest?.datum ?? null,
-    uebungStats.latest?.datum ?? null,
-  ].filter((value): value is string => Boolean(value));
-
-  const newestDate = latestDates.sort((a, b) => b.localeCompare(a))[0] ?? null;
-  const previousDate = latestDates.sort((a, b) => b.localeCompare(a))[1] ?? null;
-
   return {
-    einsatzStats,
-    uebungStats,
-    totalActivities,
+    einsatzCount: einsaetze.length,
+    uebungCount: uebungen.length,
+    byArt: countBy(einsaetze.map((einsatz) => einsatz.einsatzart)),
+    byOrt: countBy(einsaetze.map((einsatz) => einsatz.einsatzort)),
     monthlyActivity,
-    recentTimeline,
-    readinessGapDays:
-      newestDate && previousDate ? getDaysBetween(newestDate, previousDate) : null,
-    coverageScore:
-      totalActivities === 0
-        ? 0
-        : Math.min(
-            100,
-            Math.round(
-              (einsatzStats.byOrt.length * 20 +
-                uebungStats.total * 12 +
-                einsatzStats.total * 8) /
-                totalActivities
-            )
-          ),
+    recentTimeline: timeline.slice(0, 5),
+    daysSinceLastEntry: timeline[0] ? daysSince(timeline[0].date) : null,
   };
 }

@@ -39,6 +39,7 @@ export type UebungMinAggregateOutputType = {
   impressionenText: string | null
   datum: string | null
   imageUrl: string | null
+  hintergrund: string | null
   createdAt: Date | null
 }
 
@@ -47,6 +48,7 @@ export type UebungMaxAggregateOutputType = {
   impressionenText: string | null
   datum: string | null
   imageUrl: string | null
+  hintergrund: string | null
   createdAt: Date | null
 }
 
@@ -55,6 +57,7 @@ export type UebungCountAggregateOutputType = {
   impressionenText: number
   datum: number
   imageUrl: number
+  hintergrund: number
   createdAt: number
   _all: number
 }
@@ -73,6 +76,7 @@ export type UebungMinAggregateInputType = {
   impressionenText?: true
   datum?: true
   imageUrl?: true
+  hintergrund?: true
   createdAt?: true
 }
 
@@ -81,6 +85,7 @@ export type UebungMaxAggregateInputType = {
   impressionenText?: true
   datum?: true
   imageUrl?: true
+  hintergrund?: true
   createdAt?: true
 }
 
@@ -89,6 +94,7 @@ export type UebungCountAggregateInputType = {
   impressionenText?: true
   datum?: true
   imageUrl?: true
+  hintergrund?: true
   createdAt?: true
   _all?: true
 }
@@ -184,6 +190,7 @@ export type UebungGroupByOutputType = {
   impressionenText: string
   datum: string
   imageUrl: string
+  hintergrund: string | null
   createdAt: Date
   _count: UebungCountAggregateOutputType | null
   _avg: UebungAvgAggregateOutputType | null
@@ -215,6 +222,7 @@ export type UebungWhereInput = {
   impressionenText?: Prisma.StringFilter<"Uebung"> | string
   datum?: Prisma.StringFilter<"Uebung"> | string
   imageUrl?: Prisma.StringFilter<"Uebung"> | string
+  hintergrund?: Prisma.StringNullableFilter<"Uebung"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Uebung"> | Date | string
 }
 
@@ -223,6 +231,7 @@ export type UebungOrderByWithRelationInput = {
   impressionenText?: Prisma.SortOrder
   datum?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -234,6 +243,7 @@ export type UebungWhereUniqueInput = Prisma.AtLeast<{
   impressionenText?: Prisma.StringFilter<"Uebung"> | string
   datum?: Prisma.StringFilter<"Uebung"> | string
   imageUrl?: Prisma.StringFilter<"Uebung"> | string
+  hintergrund?: Prisma.StringNullableFilter<"Uebung"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Uebung"> | Date | string
 }, "id">
 
@@ -242,6 +252,7 @@ export type UebungOrderByWithAggregationInput = {
   impressionenText?: Prisma.SortOrder
   datum?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UebungCountOrderByAggregateInput
   _avg?: Prisma.UebungAvgOrderByAggregateInput
@@ -258,6 +269,7 @@ export type UebungScalarWhereWithAggregatesInput = {
   impressionenText?: Prisma.StringWithAggregatesFilter<"Uebung"> | string
   datum?: Prisma.StringWithAggregatesFilter<"Uebung"> | string
   imageUrl?: Prisma.StringWithAggregatesFilter<"Uebung"> | string
+  hintergrund?: Prisma.StringNullableWithAggregatesFilter<"Uebung"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Uebung"> | Date | string
 }
 
@@ -265,6 +277,7 @@ export type UebungCreateInput = {
   impressionenText: string
   datum: string
   imageUrl: string
+  hintergrund?: string | null
   createdAt?: Date | string
 }
 
@@ -273,6 +286,7 @@ export type UebungUncheckedCreateInput = {
   impressionenText: string
   datum: string
   imageUrl: string
+  hintergrund?: string | null
   createdAt?: Date | string
 }
 
@@ -280,6 +294,7 @@ export type UebungUpdateInput = {
   impressionenText?: Prisma.StringFieldUpdateOperationsInput | string
   datum?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  hintergrund?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -288,6 +303,7 @@ export type UebungUncheckedUpdateInput = {
   impressionenText?: Prisma.StringFieldUpdateOperationsInput | string
   datum?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  hintergrund?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -296,6 +312,7 @@ export type UebungCreateManyInput = {
   impressionenText: string
   datum: string
   imageUrl: string
+  hintergrund?: string | null
   createdAt?: Date | string
 }
 
@@ -303,6 +320,7 @@ export type UebungUpdateManyMutationInput = {
   impressionenText?: Prisma.StringFieldUpdateOperationsInput | string
   datum?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  hintergrund?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -311,6 +329,7 @@ export type UebungUncheckedUpdateManyInput = {
   impressionenText?: Prisma.StringFieldUpdateOperationsInput | string
   datum?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  hintergrund?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -319,6 +338,7 @@ export type UebungCountOrderByAggregateInput = {
   impressionenText?: Prisma.SortOrder
   datum?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -331,6 +351,7 @@ export type UebungMaxOrderByAggregateInput = {
   impressionenText?: Prisma.SortOrder
   datum?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -339,6 +360,7 @@ export type UebungMinOrderByAggregateInput = {
   impressionenText?: Prisma.SortOrder
   datum?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -353,6 +375,7 @@ export type UebungSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   impressionenText?: boolean
   datum?: boolean
   imageUrl?: boolean
+  hintergrund?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["uebung"]>
 
@@ -361,6 +384,7 @@ export type UebungSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   impressionenText?: boolean
   datum?: boolean
   imageUrl?: boolean
+  hintergrund?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["uebung"]>
 
@@ -369,6 +393,7 @@ export type UebungSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   impressionenText?: boolean
   datum?: boolean
   imageUrl?: boolean
+  hintergrund?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["uebung"]>
 
@@ -377,10 +402,11 @@ export type UebungSelectScalar = {
   impressionenText?: boolean
   datum?: boolean
   imageUrl?: boolean
+  hintergrund?: boolean
   createdAt?: boolean
 }
 
-export type UebungOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "impressionenText" | "datum" | "imageUrl" | "createdAt", ExtArgs["result"]["uebung"]>
+export type UebungOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "impressionenText" | "datum" | "imageUrl" | "hintergrund" | "createdAt", ExtArgs["result"]["uebung"]>
 
 export type $UebungPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Uebung"
@@ -390,6 +416,7 @@ export type $UebungPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     impressionenText: string
     datum: string
     imageUrl: string
+    hintergrund: string | null
     createdAt: Date
   }, ExtArgs["result"]["uebung"]>
   composites: {}
@@ -818,6 +845,7 @@ export interface UebungFieldRefs {
   readonly impressionenText: Prisma.FieldRef<"Uebung", 'String'>
   readonly datum: Prisma.FieldRef<"Uebung", 'String'>
   readonly imageUrl: Prisma.FieldRef<"Uebung", 'String'>
+  readonly hintergrund: Prisma.FieldRef<"Uebung", 'String'>
   readonly createdAt: Prisma.FieldRef<"Uebung", 'DateTime'>
 }
     

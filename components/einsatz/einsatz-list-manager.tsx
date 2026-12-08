@@ -3,7 +3,11 @@
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Download, Siren, Pencil, Trash2 } from "lucide-react";
 
+import { EinsatzEditDialog, type EinsatzItem } from "@/components/einsatz/einsatz-edit-dialog";
+import { DeleteDialog } from "@/components/delete-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,115 +16,37 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { formatDisplayDate, isRenderableImage } from "@/lib/dashboard-format";
-
-type EinsatzItem = {
-  id: number;
-  einsatznummer: string;
-  einsatzart: string;
-  einsatzort: string;
-  datum: string;
-  uhrzeit: string;
-  einsatztrupp: string;
-  imageUrl: string;
-};
-
-type EinsatzFormState = Omit<EinsatzItem, "id" | "imageUrl">;
+import { downloadImage, formatDisplayDate, isRenderableImage } from "@/lib/dashboard-format";
+import { formatEinsatznummer } from "@/lib/einsatznummer";
 
 type Props = {
   initialEinsaetze: EinsatzItem[];
 };
 
-function getFormState(einsatz: EinsatzItem): EinsatzFormState {
-  return {
-    einsatznummer: einsatz.einsatznummer,
-    einsatzart: einsatz.einsatzart,
-    einsatzort: einsatz.einsatzort,
-    datum: einsatz.datum,
-    uhrzeit: einsatz.uhrzeit,
-    einsatztrupp: einsatz.einsatztrupp,
-  };
-}
-
 export function EinsatzListManager({ initialEinsaetze }: Props) {
   const router = useRouter();
   const [einsaetze, setEinsaetze] = useState(initialEinsaetze);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formState, setFormState] = useState<EinsatzFormState | null>(null);
+  const [editing, setEditing] = useState<EinsatzItem | null>(null);
+  const [deleting, setDeleting] = useState<EinsatzItem | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   const beginEdit = (einsatz: EinsatzItem) => {
-    setEditingId(einsatz.id);
-    setFormState(getFormState(einsatz));
+    setEditing(einsatz);
     setErrorMessage(null);
   };
 
-  const cancelEdit = () => {
-    setEditingId(null);
-    setFormState(null);
-    setErrorMessage(null);
-  };
-
-  const saveEinsatz = async (id: number) => {
-    if (!formState) return;
-
-    setErrorMessage(null);
-
-    const response = await fetch(`/api/einsaetze/${id}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formState),
-    });
-
-    if (!response.ok) {
-      setErrorMessage("Die Änderungen konnten nicht gespeichert werden.");
-      return;
-    }
-
-    const updated = (await response.json()) as EinsatzItem;
-
-    setEinsaetze((current) =>
-      current.map((einsatz) => (einsatz.id === id ? updated : einsatz))
-    );
-    setEditingId(null);
-    setFormState(null);
+  const handleSaved = (updated: EinsatzItem) => {
+    setEinsaetze((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    setEditing(null);
     startTransition(() => {
       router.refresh();
     });
   };
 
-  const deleteEinsatz = async (einsatz: EinsatzItem) => {
-    const confirmed = window.confirm(
-      `Soll der Einsatz ${einsatz.einsatznummer} wirklich gelöscht werden?`
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    setErrorMessage(null);
-
-    const response = await fetch(`/api/einsaetze/${einsatz.id}`, {
-      method: "DELETE",
-    });
-
-    if (!response.ok) {
-      setErrorMessage("Der Eintrag konnte nicht gelöscht werden.");
-      return;
-    }
-
-    setEinsaetze((current) => current.filter((item) => item.id !== einsatz.id));
-
-    if (editingId === einsatz.id) {
-      setEditingId(null);
-      setFormState(null);
-    }
-
+  const handleDeleted = (id: number) => {
+    setEinsaetze((current) => current.filter((item) => item.id !== id));
+    setDeleting(null);
     startTransition(() => {
       router.refresh();
     });
@@ -132,12 +58,7 @@ export function EinsatzListManager({ initialEinsaetze }: Props) {
       return;
     }
 
-    const link = document.createElement("a");
-    link.href = einsatz.imageUrl;
-    link.download = `einsatz-${einsatz.einsatznummer}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadImage(einsatz.imageUrl, `einsatz-${einsatz.einsatznummer}.png`);
   };
 
   return (
@@ -148,30 +69,31 @@ export function EinsatzListManager({ initialEinsaetze }: Props) {
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {einsaetze.map((einsatz) => {
-          const isEditing = editingId === einsatz.id && formState;
+      {einsaetze.length === 0 ? <EmptyState icon={Siren} text="Noch keine Einsätze erfasst." /> : null}
 
+      <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {einsaetze.map((einsatz) => {
           return (
-            <Card key={einsatz.id} className="overflow-hidden py-0">
+            <Card key={einsatz.id} className="gap-4 overflow-hidden py-0 transition-shadow hover:shadow-md">
               {isRenderableImage(einsatz.imageUrl) ? (
                 <Image
                   src={einsatz.imageUrl}
                   alt={`Einsatz ${einsatz.einsatznummer}`}
-                  className="h-56 w-full object-cover"
+                  className="aspect-[27/32] w-full object-cover"
                   width={1080}
-                  height={560}
+                  height={1280}
                   unoptimized
                 />
               ) : (
-                <div className="flex h-56 items-center justify-center bg-muted text-sm text-muted-foreground">
-                  Keine Vorschau für Seed-Daten
+                <div className="flex aspect-[27/32] flex-col items-center justify-center gap-3 bg-muted text-sm text-muted-foreground">
+                  <Siren className="size-10 opacity-40" />
+                  Kein Bild vorhanden
                 </div>
               )}
               <CardHeader>
                 <CardTitle>{einsatz.einsatzart}</CardTitle>
                 <CardDescription>
-                  Nr. {einsatz.einsatznummer} · {einsatz.einsatzort}
+                  Nr. {formatEinsatznummer(einsatz.einsatznummer)} · {einsatz.einsatzort}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 pb-6 text-sm">
@@ -190,159 +112,44 @@ export function EinsatzListManager({ initialEinsaetze }: Props) {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="secondary" onClick={() => exportEinsatz(einsatz)}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => exportEinsatz(einsatz)}>
+                    <Download />
                     Exportieren
                   </Button>
-                  <Button type="button" onClick={() => beginEdit(einsatz)}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => beginEdit(einsatz)}>
+                    <Pencil />
                     Bearbeiten
                   </Button>
                   <Button
                     type="button"
-                    variant="destructive"
-                    onClick={() => deleteEinsatz(einsatz)}
+                    variant="ghost"
+                    size="sm"
+                    className="ml-auto text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    aria-label="Löschen"
+                    onClick={() => setDeleting(einsatz)}
                   >
-                    Löschen
+                    <Trash2 />
                   </Button>
                 </div>
-
-                {isEditing ? (
-                  <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
-                    <div className="space-y-2">
-                      <Label htmlFor={`einsatznummer-${einsatz.id}`}>
-                        Einsatznummer
-                      </Label>
-                      <Input
-                        id={`einsatznummer-${einsatz.id}`}
-                        value={formState.einsatznummer}
-                        onChange={(event) =>
-                          setFormState((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  einsatznummer: event.target.value,
-                                }
-                              : current
-                          )
-                        }
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`einsatzart-${einsatz.id}`}>
-                        Einsatzart
-                      </Label>
-                      <Input
-                        id={`einsatzart-${einsatz.id}`}
-                        value={formState.einsatzart}
-                        onChange={(event) =>
-                          setFormState((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  einsatzart: event.target.value,
-                                }
-                              : current
-                          )
-                        }
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`einsatzort-${einsatz.id}`}>
-                        Einsatzort
-                      </Label>
-                      <Input
-                        id={`einsatzort-${einsatz.id}`}
-                        value={formState.einsatzort}
-                        onChange={(event) =>
-                          setFormState((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  einsatzort: event.target.value,
-                                }
-                              : current
-                          )
-                        }
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`datum-${einsatz.id}`}>Datum</Label>
-                      <Input
-                        id={`datum-${einsatz.id}`}
-                        type="date"
-                        value={formState.datum}
-                        onChange={(event) =>
-                          setFormState((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  datum: event.target.value,
-                                }
-                              : current
-                          )
-                        }
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`uhrzeit-${einsatz.id}`}>Uhrzeit</Label>
-                      <Input
-                        id={`uhrzeit-${einsatz.id}`}
-                        type="time"
-                        value={formState.uhrzeit}
-                        onChange={(event) =>
-                          setFormState((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  uhrzeit: event.target.value,
-                                }
-                              : current
-                          )
-                        }
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`einsatztrupp-${einsatz.id}`}>
-                        Einsatztrupp
-                      </Label>
-                      <Input
-                        id={`einsatztrupp-${einsatz.id}`}
-                        value={formState.einsatztrupp}
-                        onChange={(event) =>
-                          setFormState((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  einsatztrupp: event.target.value,
-                                }
-                              : current
-                          )
-                        }
-                      />
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        onClick={() => saveEinsatz(einsatz.id)}
-                        disabled={isPending}
-                      >
-                        Speichern
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={cancelEdit}
-                        disabled={isPending}
-                      >
-                        Abbrechen
-                      </Button>
-                    </div>
-                  </div>
-                ) : null}
               </CardContent>
             </Card>
           );
         })}
       </div>
+
+      {editing ? (
+        <EinsatzEditDialog item={editing} onClose={() => setEditing(null)} onSaved={handleSaved} />
+      ) : null}
+
+      {deleting ? (
+        <DeleteDialog
+          title="Einsatz löschen"
+          name={`Einsatz ${formatEinsatznummer(deleting.einsatznummer)} (${deleting.einsatzart})`}
+          url={`/api/einsaetze/${deleting.id}`}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => handleDeleted(deleting.id)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import "../globals.css";
 
-import { AppSidebar } from "@/components/app-sidebar"
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { ModeToggle } from "@/components/theme/modetoggle";
+import { AppSidebar } from "@/components/app-sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -15,7 +9,7 @@ export const metadata: Metadata = {
   description: "Created by Yves Steinbach uploaded and maintained in Sovora",
 };
 
-export default async function RootLayout({
+export default async function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -24,25 +18,12 @@ export default async function RootLayout({
 
   return (
     <SidebarProvider>
-      <AppSidebar
-        user={{
-          name: user.username,
-          email: user.role === "ADMIN" ? "Administrator" : "Benutzer",
-          role: user.role,
-        }}
-      />
+      <AppSidebar user={{ name: user.username, role: user.role }} />
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center">
-          <div className="w-full flex flex-row items-center justify-between gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <div className="px-4">
-              <ModeToggle />
-            </div>
-          </div>
+        <header className="flex h-14 shrink-0 items-center px-4">
+          <SidebarTrigger className="-ml-1" />
         </header>
-        <div className="flex align-center justify-center">
-          {children}
-        </div>
+        <div className="flex justify-center px-4 pb-10 sm:px-6">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

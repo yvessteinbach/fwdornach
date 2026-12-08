@@ -10,6 +10,8 @@
  */
 export type * from './models/Einsatz'
 export type * from './models/Uebung'
+export type * from './models/Galerie'
+export type * from './models/GalerieBild'
 export type * from './models/User'
 export type * from './models/Session'
 export type * from './commonInputTypes'

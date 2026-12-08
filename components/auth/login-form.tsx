@@ -56,7 +56,7 @@ export function LoginForm() {
           autoComplete="username"
           value={username}
           onChange={(event) => setUsername(event.target.value)}
-          placeholder="admin"
+          placeholder="Benutzername eingeben"
           required
         />
       </div>
@@ -78,7 +78,7 @@ export function LoginForm() {
         <p className="text-sm text-destructive">{error}</p>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Registrierung ist deaktiviert. Neue Konten werden im Adminbereich erstellt.
+          Registrierung ist deaktiviert. Neue Konten erstellt ein Administrator.
         </p>
       )}
 

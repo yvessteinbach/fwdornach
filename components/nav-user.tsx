@@ -3,21 +3,19 @@
 import {
   ChevronsUpDown,
   LogOut,
-  Shield,
-  User,
+  Settings,
 } from "lucide-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import {
   Avatar,
   AvatarFallback,
-  AvatarImage,
 } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -35,14 +33,14 @@ export function NavUser({
 }: {
   user: {
     name: string
-    email: string
-    role?: string
+    role: "ADMIN" | "USER"
   }
 }) {
   const { isMobile } = useSidebar()
   const router = useRouter()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const initials = user.name.slice(0, 2).toUpperCase()
+  const roleLabel = user.role === "ADMIN" ? "Administrator" : "Benutzer"
 
   async function handleLogout() {
     setIsLoggingOut(true)
@@ -68,12 +66,11 @@ export function NavUser({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage alt={user.name} />
                 <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
-                <span className="truncate text-xs">{user.email}</span>
+                <span className="truncate text-xs">{roleLabel}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -87,27 +84,21 @@ export function NavUser({
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage alt={user.name} />
                   <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
-                  <span className="truncate text-xs">{user.email}</span>
+                  <span className="truncate text-xs">{roleLabel}</span>
                 </div>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <User />
-                {user.name}
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Shield />
-                {user.role === "ADMIN" ? "Administrator" : "Benutzer"}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/dashboard/einstellungen">
+                <Settings />
+                Einstellungen
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
               <LogOut />
               {isLoggingOut ? "Abmelden..." : "Abmelden"}

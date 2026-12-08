@@ -3,7 +3,11 @@
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Download, FireExtinguisher, Pencil, Trash2 } from "lucide-react";
 
+import { UebungEditDialog, type UebungItem } from "@/components/uebung/uebung-edit-dialog";
+import { DeleteDialog } from "@/components/delete-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,108 +16,36 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { formatDisplayDate, isRenderableImage } from "@/lib/dashboard-format";
-
-type UebungItem = {
-  id: number;
-  impressionenText: string;
-  datum: string;
-  imageUrl: string;
-};
-
-type UebungFormState = Omit<UebungItem, "id" | "imageUrl">;
+import { downloadImage, formatDisplayDate, isRenderableImage } from "@/lib/dashboard-format";
 
 type Props = {
   initialUebungen: UebungItem[];
 };
 
-function getFormState(uebung: UebungItem): UebungFormState {
-  return {
-    impressionenText: uebung.impressionenText,
-    datum: uebung.datum,
-  };
-}
-
 export function UebungListManager({ initialUebungen }: Props) {
   const router = useRouter();
   const [uebungen, setUebungen] = useState(initialUebungen);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formState, setFormState] = useState<UebungFormState | null>(null);
+  const [editing, setEditing] = useState<UebungItem | null>(null);
+  const [deleting, setDeleting] = useState<UebungItem | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   const beginEdit = (uebung: UebungItem) => {
-    setEditingId(uebung.id);
-    setFormState(getFormState(uebung));
+    setEditing(uebung);
     setErrorMessage(null);
   };
 
-  const cancelEdit = () => {
-    setEditingId(null);
-    setFormState(null);
-    setErrorMessage(null);
-  };
-
-  const saveUebung = async (id: number) => {
-    if (!formState) return;
-
-    setErrorMessage(null);
-
-    const response = await fetch(`/api/uebungen/${id}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formState),
-    });
-
-    if (!response.ok) {
-      setErrorMessage("Die Änderungen konnten nicht gespeichert werden.");
-      return;
-    }
-
-    const updated = (await response.json()) as UebungItem;
-
-    setUebungen((current) =>
-      current.map((uebung) => (uebung.id === id ? updated : uebung))
-    );
-    setEditingId(null);
-    setFormState(null);
+  const handleSaved = (updated: UebungItem) => {
+    setUebungen((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    setEditing(null);
     startTransition(() => {
       router.refresh();
     });
   };
 
-  const deleteUebung = async (uebung: UebungItem) => {
-    const confirmed = window.confirm(
-      `Soll die Übung "${uebung.impressionenText}" wirklich gelöscht werden?`
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    setErrorMessage(null);
-
-    const response = await fetch(`/api/uebungen/${uebung.id}`, {
-      method: "DELETE",
-    });
-
-    if (!response.ok) {
-      setErrorMessage("Der Eintrag konnte nicht gelöscht werden.");
-      return;
-    }
-
-    setUebungen((current) => current.filter((item) => item.id !== uebung.id));
-
-    if (editingId === uebung.id) {
-      setEditingId(null);
-      setFormState(null);
-    }
-
+  const handleDeleted = (id: number) => {
+    setUebungen((current) => current.filter((item) => item.id !== id));
+    setDeleting(null);
     startTransition(() => {
       router.refresh();
     });
@@ -125,12 +57,7 @@ export function UebungListManager({ initialUebungen }: Props) {
       return;
     }
 
-    const link = document.createElement("a");
-    link.href = uebung.imageUrl;
-    link.download = `uebung-${uebung.id}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadImage(uebung.imageUrl, `uebung-${uebung.id}.png`);
   };
 
   return (
@@ -141,24 +68,25 @@ export function UebungListManager({ initialUebungen }: Props) {
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {uebungen.map((uebung) => {
-          const isEditing = editingId === uebung.id && formState;
+      {uebungen.length === 0 ? <EmptyState icon={FireExtinguisher} text="Noch keine Übungen erfasst." /> : null}
 
+      <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {uebungen.map((uebung) => {
           return (
-            <Card key={uebung.id} className="overflow-hidden py-0">
+            <Card key={uebung.id} className="gap-4 overflow-hidden py-0 transition-shadow hover:shadow-md">
               {isRenderableImage(uebung.imageUrl) ? (
                 <Image
                   src={uebung.imageUrl}
                   alt={uebung.impressionenText}
-                  className="h-56 w-full object-cover"
+                  className="aspect-[27/32] w-full object-cover"
                   width={1080}
-                  height={560}
+                  height={1280}
                   unoptimized
                 />
               ) : (
-                <div className="flex h-56 items-center justify-center bg-muted text-sm text-muted-foreground">
-                  Keine Vorschau für Seed-Daten
+                <div className="flex aspect-[27/32] flex-col items-center justify-center gap-3 bg-muted text-sm text-muted-foreground">
+                  <FireExtinguisher className="size-10 opacity-40" />
+                  Kein Bild vorhanden
                 </div>
               )}
               <CardHeader>
@@ -168,92 +96,45 @@ export function UebungListManager({ initialUebungen }: Props) {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 pb-6 text-sm">
-                <p className="text-muted-foreground">
-                  Lokal über Prisma gespeichert.
-                </p>
-
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="secondary" onClick={() => exportUebung(uebung)}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => exportUebung(uebung)}>
+                    <Download />
                     Exportieren
                   </Button>
-                  <Button type="button" onClick={() => beginEdit(uebung)}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => beginEdit(uebung)}>
+                    <Pencil />
                     Bearbeiten
                   </Button>
                   <Button
                     type="button"
-                    variant="destructive"
-                    onClick={() => deleteUebung(uebung)}
+                    variant="ghost"
+                    size="sm"
+                    className="ml-auto text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    aria-label="Löschen"
+                    onClick={() => setDeleting(uebung)}
                   >
-                    Löschen
+                    <Trash2 />
                   </Button>
                 </div>
-
-                {isEditing ? (
-                  <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
-                    <div className="space-y-2">
-                      <Label htmlFor={`impressionenText-${uebung.id}`}>
-                        Übungstitel
-                      </Label>
-                      <Textarea
-                        id={`impressionenText-${uebung.id}`}
-                        value={formState.impressionenText}
-                        rows={3}
-                        onChange={(event) =>
-                          setFormState((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  impressionenText: event.target.value,
-                                }
-                              : current
-                          )
-                        }
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`uebung-datum-${uebung.id}`}>
-                        Datum
-                      </Label>
-                      <Input
-                        id={`uebung-datum-${uebung.id}`}
-                        type="date"
-                        value={formState.datum}
-                        onChange={(event) =>
-                          setFormState((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  datum: event.target.value,
-                                }
-                              : current
-                          )
-                        }
-                      />
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        onClick={() => saveUebung(uebung.id)}
-                        disabled={isPending}
-                      >
-                        Speichern
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={cancelEdit}
-                        disabled={isPending}
-                      >
-                        Abbrechen
-                      </Button>
-                    </div>
-                  </div>
-                ) : null}
               </CardContent>
             </Card>
           );
         })}
       </div>
+
+      {editing ? (
+        <UebungEditDialog item={editing} onClose={() => setEditing(null)} onSaved={handleSaved} />
+      ) : null}
+
+      {deleting ? (
+        <DeleteDialog
+          title="Übung löschen"
+          name={`die Übung „${deleting.impressionenText}“`}
+          url={`/api/uebungen/${deleting.id}`}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => handleDeleted(deleting.id)}
+        />
+      ) : null}
     </div>
   );
 }

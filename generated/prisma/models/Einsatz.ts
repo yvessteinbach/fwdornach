@@ -43,6 +43,7 @@ export type EinsatzMinAggregateOutputType = {
   uhrzeit: string | null
   einsatztrupp: string | null
   imageUrl: string | null
+  hintergrund: string | null
   createdAt: Date | null
 }
 
@@ -55,6 +56,7 @@ export type EinsatzMaxAggregateOutputType = {
   uhrzeit: string | null
   einsatztrupp: string | null
   imageUrl: string | null
+  hintergrund: string | null
   createdAt: Date | null
 }
 
@@ -67,6 +69,7 @@ export type EinsatzCountAggregateOutputType = {
   uhrzeit: number
   einsatztrupp: number
   imageUrl: number
+  hintergrund: number
   createdAt: number
   _all: number
 }
@@ -89,6 +92,7 @@ export type EinsatzMinAggregateInputType = {
   uhrzeit?: true
   einsatztrupp?: true
   imageUrl?: true
+  hintergrund?: true
   createdAt?: true
 }
 
@@ -101,6 +105,7 @@ export type EinsatzMaxAggregateInputType = {
   uhrzeit?: true
   einsatztrupp?: true
   imageUrl?: true
+  hintergrund?: true
   createdAt?: true
 }
 
@@ -113,6 +118,7 @@ export type EinsatzCountAggregateInputType = {
   uhrzeit?: true
   einsatztrupp?: true
   imageUrl?: true
+  hintergrund?: true
   createdAt?: true
   _all?: true
 }
@@ -212,6 +218,7 @@ export type EinsatzGroupByOutputType = {
   uhrzeit: string
   einsatztrupp: string
   imageUrl: string
+  hintergrund: string | null
   createdAt: Date
   _count: EinsatzCountAggregateOutputType | null
   _avg: EinsatzAvgAggregateOutputType | null
@@ -247,6 +254,7 @@ export type EinsatzWhereInput = {
   uhrzeit?: Prisma.StringFilter<"Einsatz"> | string
   einsatztrupp?: Prisma.StringFilter<"Einsatz"> | string
   imageUrl?: Prisma.StringFilter<"Einsatz"> | string
+  hintergrund?: Prisma.StringNullableFilter<"Einsatz"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Einsatz"> | Date | string
 }
 
@@ -259,6 +267,7 @@ export type EinsatzOrderByWithRelationInput = {
   uhrzeit?: Prisma.SortOrder
   einsatztrupp?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -274,6 +283,7 @@ export type EinsatzWhereUniqueInput = Prisma.AtLeast<{
   uhrzeit?: Prisma.StringFilter<"Einsatz"> | string
   einsatztrupp?: Prisma.StringFilter<"Einsatz"> | string
   imageUrl?: Prisma.StringFilter<"Einsatz"> | string
+  hintergrund?: Prisma.StringNullableFilter<"Einsatz"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Einsatz"> | Date | string
 }, "id">
 
@@ -286,6 +296,7 @@ export type EinsatzOrderByWithAggregationInput = {
   uhrzeit?: Prisma.SortOrder
   einsatztrupp?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.EinsatzCountOrderByAggregateInput
   _avg?: Prisma.EinsatzAvgOrderByAggregateInput
@@ -306,6 +317,7 @@ export type EinsatzScalarWhereWithAggregatesInput = {
   uhrzeit?: Prisma.StringWithAggregatesFilter<"Einsatz"> | string
   einsatztrupp?: Prisma.StringWithAggregatesFilter<"Einsatz"> | string
   imageUrl?: Prisma.StringWithAggregatesFilter<"Einsatz"> | string
+  hintergrund?: Prisma.StringNullableWithAggregatesFilter<"Einsatz"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Einsatz"> | Date | string
 }
 
@@ -317,6 +329,7 @@ export type EinsatzCreateInput = {
   uhrzeit: string
   einsatztrupp: string
   imageUrl: string
+  hintergrund?: string | null
   createdAt?: Date | string
 }
 
@@ -329,6 +342,7 @@ export type EinsatzUncheckedCreateInput = {
   uhrzeit: string
   einsatztrupp: string
   imageUrl: string
+  hintergrund?: string | null
   createdAt?: Date | string
 }
 
@@ -340,6 +354,7 @@ export type EinsatzUpdateInput = {
   uhrzeit?: Prisma.StringFieldUpdateOperationsInput | string
   einsatztrupp?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  hintergrund?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -352,6 +367,7 @@ export type EinsatzUncheckedUpdateInput = {
   uhrzeit?: Prisma.StringFieldUpdateOperationsInput | string
   einsatztrupp?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  hintergrund?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -364,6 +380,7 @@ export type EinsatzCreateManyInput = {
   uhrzeit: string
   einsatztrupp: string
   imageUrl: string
+  hintergrund?: string | null
   createdAt?: Date | string
 }
 
@@ -375,6 +392,7 @@ export type EinsatzUpdateManyMutationInput = {
   uhrzeit?: Prisma.StringFieldUpdateOperationsInput | string
   einsatztrupp?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  hintergrund?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -387,6 +405,7 @@ export type EinsatzUncheckedUpdateManyInput = {
   uhrzeit?: Prisma.StringFieldUpdateOperationsInput | string
   einsatztrupp?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  hintergrund?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -399,6 +418,7 @@ export type EinsatzCountOrderByAggregateInput = {
   uhrzeit?: Prisma.SortOrder
   einsatztrupp?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -415,6 +435,7 @@ export type EinsatzMaxOrderByAggregateInput = {
   uhrzeit?: Prisma.SortOrder
   einsatztrupp?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -427,6 +448,7 @@ export type EinsatzMinOrderByAggregateInput = {
   uhrzeit?: Prisma.SortOrder
   einsatztrupp?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  hintergrund?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -436,6 +458,10 @@ export type EinsatzSumOrderByAggregateInput = {
 
 export type StringFieldUpdateOperationsInput = {
   set?: string
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -461,6 +487,7 @@ export type EinsatzSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   uhrzeit?: boolean
   einsatztrupp?: boolean
   imageUrl?: boolean
+  hintergrund?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["einsatz"]>
 
@@ -473,6 +500,7 @@ export type EinsatzSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   uhrzeit?: boolean
   einsatztrupp?: boolean
   imageUrl?: boolean
+  hintergrund?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["einsatz"]>
 
@@ -485,6 +513,7 @@ export type EinsatzSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   uhrzeit?: boolean
   einsatztrupp?: boolean
   imageUrl?: boolean
+  hintergrund?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["einsatz"]>
 
@@ -497,10 +526,11 @@ export type EinsatzSelectScalar = {
   uhrzeit?: boolean
   einsatztrupp?: boolean
   imageUrl?: boolean
+  hintergrund?: boolean
   createdAt?: boolean
 }
 
-export type EinsatzOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "einsatznummer" | "einsatzart" | "einsatzort" | "datum" | "uhrzeit" | "einsatztrupp" | "imageUrl" | "createdAt", ExtArgs["result"]["einsatz"]>
+export type EinsatzOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "einsatznummer" | "einsatzart" | "einsatzort" | "datum" | "uhrzeit" | "einsatztrupp" | "imageUrl" | "hintergrund" | "createdAt", ExtArgs["result"]["einsatz"]>
 
 export type $EinsatzPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Einsatz"
@@ -514,6 +544,7 @@ export type $EinsatzPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     uhrzeit: string
     einsatztrupp: string
     imageUrl: string
+    hintergrund: string | null
     createdAt: Date
   }, ExtArgs["result"]["einsatz"]>
   composites: {}
@@ -946,6 +977,7 @@ export interface EinsatzFieldRefs {
   readonly uhrzeit: Prisma.FieldRef<"Einsatz", 'String'>
   readonly einsatztrupp: Prisma.FieldRef<"Einsatz", 'String'>
   readonly imageUrl: Prisma.FieldRef<"Einsatz", 'String'>
+  readonly hintergrund: Prisma.FieldRef<"Einsatz", 'String'>
   readonly createdAt: Prisma.FieldRef<"Einsatz", 'DateTime'>
 }
     

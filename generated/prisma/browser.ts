@@ -28,6 +28,16 @@ export type Einsatz = Prisma.EinsatzModel
  */
 export type Uebung = Prisma.UebungModel
 /**
+ * Model Galerie
+ * 
+ */
+export type Galerie = Prisma.GalerieModel
+/**
+ * Model GalerieBild
+ * 
+ */
+export type GalerieBild = Prisma.GalerieBildModel
+/**
  * Model User
  * 
  */

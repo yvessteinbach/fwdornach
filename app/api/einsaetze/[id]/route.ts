@@ -1,72 +1,51 @@
 import { NextResponse } from "next/server";
 
-import { getProtectedApiUser } from "@/lib/auth";
+import { apiError, hasPrismaCode, parseBody, parseId, requireApiUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
+import { geaenderterEinsatzSchema } from "@/lib/schemas";
 
 type RouteContext = {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 };
 
-function getValidatedId(rawId: string) {
-  const id = Number(rawId);
-
-  if (!Number.isInteger(id) || id <= 0) {
-    return null;
+// Prisma meldet P2025, wenn der Datensatz nicht (mehr) existiert.
+function handleMissing(error: unknown) {
+  if (hasPrismaCode(error, "P2025")) {
+    return apiError("Einsatz nicht gefunden.", 404);
   }
 
-  return id;
+  throw error;
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
-  const user = await getProtectedApiUser();
+  const auth = await requireApiUser();
+  if (auth.response) return auth.response;
 
-  if (!user) {
-    return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  const id = parseId((await context.params).id);
+  if (!id) return apiError("Ungültige ID.", 400);
+
+  const body = await parseBody(request, geaenderterEinsatzSchema);
+  if (body.response) return body.response;
+
+  try {
+    return NextResponse.json(await prisma.einsatz.update({ where: { id }, data: body.data }));
+  } catch (error) {
+    return handleMissing(error);
   }
-
-  const { id: rawId } = await context.params;
-  const id = getValidatedId(rawId);
-
-  if (!id) {
-    return NextResponse.json({ error: "Ungültige ID." }, { status: 400 });
-  }
-
-  const body = await request.json();
-
-  const einsatz = await prisma.einsatz.update({
-    where: { id },
-    data: {
-      einsatznummer: body.einsatznummer,
-      einsatzart: body.einsatzart,
-      einsatzort: body.einsatzort,
-      datum: body.datum,
-      uhrzeit: body.uhrzeit,
-      einsatztrupp: body.einsatztrupp,
-    },
-  });
-
-  return NextResponse.json(einsatz);
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {
-  const user = await getProtectedApiUser();
+  const auth = await requireApiUser();
+  if (auth.response) return auth.response;
 
-  if (!user) {
-    return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  const id = parseId((await context.params).id);
+  if (!id) return apiError("Ungültige ID.", 400);
+
+  try {
+    await prisma.einsatz.delete({ where: { id } });
+  } catch (error) {
+    return handleMissing(error);
   }
-
-  const { id: rawId } = await context.params;
-  const id = getValidatedId(rawId);
-
-  if (!id) {
-    return NextResponse.json({ error: "Ungültige ID." }, { status: 400 });
-  }
-
-  await prisma.einsatz.delete({
-    where: { id },
-  });
 
   return NextResponse.json({ success: true });
 }

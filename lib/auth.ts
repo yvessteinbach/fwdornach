@@ -14,6 +14,12 @@ function normalizeUsername(username: string) {
   return username.trim().toLowerCase();
 }
 
+function assertPasswordLength(password: string) {
+  if (password.length < 8) {
+    throw new Error("Passwort muss mindestens 8 Zeichen lang sein.");
+  }
+}
+
 function hashPassword(password: string, salt: string) {
   return scryptSync(password, salt, 64).toString("hex");
 }
@@ -113,6 +119,11 @@ export async function signIn(username: string, password: string) {
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
 
+  // Abgelaufene Sitzungen aufräumen, damit die Tabelle nicht endlos wächst.
+  await prisma.session.deleteMany({
+    where: { expiresAt: { lte: new Date() } },
+  });
+
   await prisma.session.create({
     data: {
       tokenHash: hashSessionToken(token),
@@ -173,9 +184,7 @@ export async function createUserAccount({
     throw new Error("Benutzername muss mindestens 3 Zeichen lang sein.");
   }
 
-  if (password.length < 8) {
-    throw new Error("Passwort muss mindestens 8 Zeichen lang sein.");
-  }
+  assertPasswordLength(password);
 
   return prisma.user.create({
     data: {
@@ -192,8 +201,24 @@ export async function createUserAccount({
   });
 }
 
-export async function getProtectedApiUser() {
-  const user = await getCurrentUser();
+/** Setzt ein neues Passwort und meldet den Benutzer auf anderen Geräten ab. */
+export async function setUserPassword(userId: number, password: string) {
+  assertPasswordLength(password);
 
-  return user;
+  const currentSession = await getCurrentSession();
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash: createPasswordHash(password) },
+  });
+
+  // Die eigene Sitzung bleibt bestehen.
+  await prisma.session.deleteMany({
+    where: { userId, id: { not: currentSession?.id } },
+  });
+}
+
+export async function deleteUserAccount(userId: number) {
+  await prisma.session.deleteMany({ where: { userId } });
+  await prisma.user.delete({ where: { id: userId } });
 }

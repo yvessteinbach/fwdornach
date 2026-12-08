@@ -386,6 +386,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Einsatz: 'Einsatz',
   Uebung: 'Uebung',
+  Galerie: 'Galerie',
+  GalerieBild: 'GalerieBild',
   User: 'User',
   Session: 'Session'
 } as const
@@ -403,7 +405,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "einsatz" | "uebung" | "user" | "session"
+    modelProps: "einsatz" | "uebung" | "galerie" | "galerieBild" | "user" | "session"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -552,6 +554,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UebungCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UebungCountAggregateOutputType> | number
+        }
+      }
+    }
+    Galerie: {
+      payload: Prisma.$GaleriePayload<ExtArgs>
+      fields: Prisma.GalerieFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GalerieFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GalerieFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload>
+        }
+        findFirst: {
+          args: Prisma.GalerieFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GalerieFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload>
+        }
+        findMany: {
+          args: Prisma.GalerieFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload>[]
+        }
+        create: {
+          args: Prisma.GalerieCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload>
+        }
+        createMany: {
+          args: Prisma.GalerieCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GalerieCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload>[]
+        }
+        delete: {
+          args: Prisma.GalerieDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload>
+        }
+        update: {
+          args: Prisma.GalerieUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload>
+        }
+        deleteMany: {
+          args: Prisma.GalerieDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GalerieUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GalerieUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload>[]
+        }
+        upsert: {
+          args: Prisma.GalerieUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GaleriePayload>
+        }
+        aggregate: {
+          args: Prisma.GalerieAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGalerie>
+        }
+        groupBy: {
+          args: Prisma.GalerieGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GalerieGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GalerieCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GalerieCountAggregateOutputType> | number
+        }
+      }
+    }
+    GalerieBild: {
+      payload: Prisma.$GalerieBildPayload<ExtArgs>
+      fields: Prisma.GalerieBildFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GalerieBildFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GalerieBildFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload>
+        }
+        findFirst: {
+          args: Prisma.GalerieBildFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GalerieBildFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload>
+        }
+        findMany: {
+          args: Prisma.GalerieBildFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload>[]
+        }
+        create: {
+          args: Prisma.GalerieBildCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload>
+        }
+        createMany: {
+          args: Prisma.GalerieBildCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GalerieBildCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload>[]
+        }
+        delete: {
+          args: Prisma.GalerieBildDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload>
+        }
+        update: {
+          args: Prisma.GalerieBildUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload>
+        }
+        deleteMany: {
+          args: Prisma.GalerieBildDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GalerieBildUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GalerieBildUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload>[]
+        }
+        upsert: {
+          args: Prisma.GalerieBildUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalerieBildPayload>
+        }
+        aggregate: {
+          args: Prisma.GalerieBildAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGalerieBild>
+        }
+        groupBy: {
+          args: Prisma.GalerieBildGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GalerieBildGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GalerieBildCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GalerieBildCountAggregateOutputType> | number
         }
       }
     }
@@ -748,6 +898,7 @@ export const EinsatzScalarFieldEnum = {
   uhrzeit: 'uhrzeit',
   einsatztrupp: 'einsatztrupp',
   imageUrl: 'imageUrl',
+  hintergrund: 'hintergrund',
   createdAt: 'createdAt'
 } as const
 
@@ -759,10 +910,31 @@ export const UebungScalarFieldEnum = {
   impressionenText: 'impressionenText',
   datum: 'datum',
   imageUrl: 'imageUrl',
+  hintergrund: 'hintergrund',
   createdAt: 'createdAt'
 } as const
 
 export type UebungScalarFieldEnum = (typeof UebungScalarFieldEnum)[keyof typeof UebungScalarFieldEnum]
+
+
+export const GalerieScalarFieldEnum = {
+  id: 'id',
+  titel: 'titel',
+  createdAt: 'createdAt'
+} as const
+
+export type GalerieScalarFieldEnum = (typeof GalerieScalarFieldEnum)[keyof typeof GalerieScalarFieldEnum]
+
+
+export const GalerieBildScalarFieldEnum = {
+  id: 'id',
+  position: 'position',
+  ecke: 'ecke',
+  foto: 'foto',
+  galerieId: 'galerieId'
+} as const
+
+export type GalerieBildScalarFieldEnum = (typeof GalerieBildScalarFieldEnum)[keyof typeof GalerieBildScalarFieldEnum]
 
 
 export const UserScalarFieldEnum = {
@@ -793,6 +965,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 
@@ -947,6 +1127,8 @@ export type PrismaClientOptions = ({
 export type GlobalOmitConfig = {
   einsatz?: Prisma.EinsatzOmit
   uebung?: Prisma.UebungOmit
+  galerie?: Prisma.GalerieOmit
+  galerieBild?: Prisma.GalerieBildOmit
   user?: Prisma.UserOmit
   session?: Prisma.SessionOmit
 }

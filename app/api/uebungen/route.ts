@@ -1,38 +1,28 @@
 import { NextResponse } from "next/server";
 
-import { getProtectedApiUser } from "@/lib/auth";
+import { parseBody, requireApiUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
+import { neueUebungSchema } from "@/lib/schemas";
 
 export async function GET() {
-  const user = await getProtectedApiUser();
+  const auth = await requireApiUser();
+  if (auth.response) return auth.response;
 
-  if (!user) {
-    return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
-  }
-
-  const uebungen = await prisma.uebung.findMany({
+  const items = await prisma.uebung.findMany({
     orderBy: { createdAt: "desc" },
   });
 
-  return NextResponse.json(uebungen);
+  return NextResponse.json(items);
 }
 
 export async function POST(request: Request) {
-  const user = await getProtectedApiUser();
+  const auth = await requireApiUser();
+  if (auth.response) return auth.response;
 
-  if (!user) {
-    return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
-  }
+  const body = await parseBody(request, neueUebungSchema);
+  if (body.response) return body.response;
 
-  const body = await request.json();
+  const item = await prisma.uebung.create({ data: body.data });
 
-  const uebung = await prisma.uebung.create({
-    data: {
-      impressionenText: body.impressionenText,
-      datum: body.datum,
-      imageUrl: body.imageUrl,
-    },
-  });
-
-  return NextResponse.json(uebung, { status: 201 });
+  return NextResponse.json(item, { status: 201 });
 }

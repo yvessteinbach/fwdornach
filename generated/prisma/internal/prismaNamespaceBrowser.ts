@@ -53,6 +53,8 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Einsatz: 'Einsatz',
   Uebung: 'Uebung',
+  Galerie: 'Galerie',
+  GalerieBild: 'GalerieBild',
   User: 'User',
   Session: 'Session'
 } as const
@@ -79,6 +81,7 @@ export const EinsatzScalarFieldEnum = {
   uhrzeit: 'uhrzeit',
   einsatztrupp: 'einsatztrupp',
   imageUrl: 'imageUrl',
+  hintergrund: 'hintergrund',
   createdAt: 'createdAt'
 } as const
 
@@ -90,10 +93,31 @@ export const UebungScalarFieldEnum = {
   impressionenText: 'impressionenText',
   datum: 'datum',
   imageUrl: 'imageUrl',
+  hintergrund: 'hintergrund',
   createdAt: 'createdAt'
 } as const
 
 export type UebungScalarFieldEnum = (typeof UebungScalarFieldEnum)[keyof typeof UebungScalarFieldEnum]
+
+
+export const GalerieScalarFieldEnum = {
+  id: 'id',
+  titel: 'titel',
+  createdAt: 'createdAt'
+} as const
+
+export type GalerieScalarFieldEnum = (typeof GalerieScalarFieldEnum)[keyof typeof GalerieScalarFieldEnum]
+
+
+export const GalerieBildScalarFieldEnum = {
+  id: 'id',
+  position: 'position',
+  ecke: 'ecke',
+  foto: 'foto',
+  galerieId: 'galerieId'
+} as const
+
+export type GalerieBildScalarFieldEnum = (typeof GalerieBildScalarFieldEnum)[keyof typeof GalerieBildScalarFieldEnum]
 
 
 export const UserScalarFieldEnum = {
@@ -124,4 +148,12 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

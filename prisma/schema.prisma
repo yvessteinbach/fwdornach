@@ -21,6 +21,7 @@ model Einsatz {
   uhrzeit       String
   einsatztrupp  String
   imageUrl      String
+  hintergrund   String?
   createdAt     DateTime @default(now())
 }
 
@@ -29,7 +30,28 @@ model Uebung {
   impressionenText String
   datum            String
   imageUrl         String
+  hintergrund      String?
   createdAt        DateTime @default(now())
+}
+
+model Galerie {
+  id        Int           @id @default(autoincrement())
+  titel     String
+  createdAt DateTime      @default(now())
+  bilder    GalerieBild[]
+}
+
+model GalerieBild {
+  id        Int     @id @default(autoincrement())
+  position  Int
+  // Ecke, in der das Logo steht.
+  ecke      String
+  // Originalfoto; das Logo wird erst beim Anzeigen und Exportieren eingesetzt.
+  foto      String
+  galerieId Int
+  galerie   Galerie @relation(fields: [galerieId], references: [id], onDelete: Cascade)
+
+  @@index([galerieId])
 }
 
 model User {

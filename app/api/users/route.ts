@@ -1,40 +1,34 @@
 import { NextResponse } from "next/server";
 
 import { UserRole } from "@/generated/prisma/enums";
-import { createUserAccount, getProtectedApiUser } from "@/lib/auth";
+import { apiError, hasPrismaCode, requireApiUser } from "@/lib/api";
+import { createUserAccount } from "@/lib/auth";
 
 export async function POST(request: Request) {
-  const currentUser = await getProtectedApiUser();
+  const auth = await requireApiUser();
+  if (auth.response) return auth.response;
 
-  if (!currentUser) {
-    return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (auth.user.role !== UserRole.ADMIN) {
+    return apiError("Keine Berechtigung.", 403);
   }
 
-  if (currentUser.role !== UserRole.ADMIN) {
-    return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
-  }
-
-  const body = await request.json();
-  const username = typeof body.username === "string" ? body.username : "";
-  const password = typeof body.password === "string" ? body.password : "";
-  const role = body.role === UserRole.ADMIN ? UserRole.ADMIN : UserRole.USER;
+  const body = await request.json().catch(() => null);
+  const username = typeof body?.username === "string" ? body.username : "";
+  const password = typeof body?.password === "string" ? body.password : "";
+  const role = body?.role === UserRole.ADMIN ? UserRole.ADMIN : UserRole.USER;
 
   try {
-    const user = await createUserAccount({
-      username,
-      password,
-      role,
-    });
+    const user = await createUserAccount({ username, password, role });
 
     return NextResponse.json({ user }, { status: 201 });
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Benutzer konnte nicht erstellt werden.";
+    if (hasPrismaCode(error, "P2002")) {
+      return apiError("Dieser Benutzername ist bereits vergeben.", 409);
+    }
 
-    const status = message.includes("Unique constraint") ? 409 : 400;
-
-    return NextResponse.json({ error: message }, { status });
+    return apiError(
+      error instanceof Error ? error.message : "Benutzer konnte nicht erstellt werden.",
+      400
+    );
   }
 }

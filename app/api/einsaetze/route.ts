@@ -1,42 +1,28 @@
 import { NextResponse } from "next/server";
 
-import { getProtectedApiUser } from "@/lib/auth";
+import { parseBody, requireApiUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
+import { neuerEinsatzSchema } from "@/lib/schemas";
 
 export async function GET() {
-  const user = await getProtectedApiUser();
+  const auth = await requireApiUser();
+  if (auth.response) return auth.response;
 
-  if (!user) {
-    return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
-  }
-
-  const einsaetze = await prisma.einsatz.findMany({
+  const items = await prisma.einsatz.findMany({
     orderBy: { createdAt: "desc" },
   });
 
-  return NextResponse.json(einsaetze);
+  return NextResponse.json(items);
 }
 
 export async function POST(request: Request) {
-  const user = await getProtectedApiUser();
+  const auth = await requireApiUser();
+  if (auth.response) return auth.response;
 
-  if (!user) {
-    return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
-  }
+  const body = await parseBody(request, neuerEinsatzSchema);
+  if (body.response) return body.response;
 
-  const body = await request.json();
+  const item = await prisma.einsatz.create({ data: body.data });
 
-  const einsatz = await prisma.einsatz.create({
-    data: {
-      einsatznummer: body.einsatznummer,
-      einsatzart: body.einsatzart,
-      einsatzort: body.einsatzort,
-      datum: body.datum,
-      uhrzeit: body.uhrzeit,
-      einsatztrupp: body.einsatztrupp,
-      imageUrl: body.imageUrl,
-    },
-  });
-
-  return NextResponse.json(einsatz, { status: 201 });
+  return NextResponse.json(item, { status: 201 });
 }

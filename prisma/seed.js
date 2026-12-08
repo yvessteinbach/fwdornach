@@ -5,7 +5,13 @@ const path = require("path");
 const dbPath = path.join(__dirname, "dev.db");
 const db = new Database(dbPath);
 const defaultAdminUsername = (process.env.ADMIN_USERNAME || "admin").trim().toLowerCase();
-const defaultAdminPassword = process.env.ADMIN_PASSWORD || "admin1234";
+const defaultAdminPassword = process.env.ADMIN_PASSWORD;
+
+// Abbrechen, bevor irgendwelche Daten gelöscht werden.
+if (!defaultAdminPassword) {
+  console.error("Bitte die Umgebungsvariable ADMIN_PASSWORD setzen.");
+  process.exit(1);
+}
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
